@@ -176,10 +176,11 @@ public class OrderServiceImpl implements OrderService {
                 return BaseResponse.error(503, "获取座位名称失败，请稍后重试");
             }
 
-            // 通过 Feign 获取影院名称和影厅名称
+            // 通过 Feign 获取影院名称、影厅名称和电影名称
             ScheduleVO scheduleVO = seatScheduleFeignClient.getCinemaNameAndHallNameByScheduleId(request.getScheduleId());
             String cinemaName = scheduleVO.getCinemaName();
             String hallName = scheduleVO.getHallName();
+            String movieName = scheduleVO.getMovieTitle();
             
             // ========== 7. 构建订单实体 ==========
             Order order = new Order();
@@ -187,7 +188,7 @@ public class OrderServiceImpl implements OrderService {
             order.setUserId(request.getUserId().longValue());
             order.setScheduleId(request.getScheduleId().longValue());
             order.setHallName(hallName);
-            order.setMovieName(request.getMovieName());
+            order.setMovieName(movieName);
             order.setShowTime(showTime);
             order.setSeatIds(convertToJson(request.getSeatIds())); // 座位 ID 转 JSON
             order.setSeatNames(convertToJson(seatNames)); // Feign 获取的座位名称转 JSON
@@ -217,7 +218,7 @@ public class OrderServiceImpl implements OrderService {
                     .scheduleId(request.getScheduleId().longValue())
                     .hallName(hallName)
                     .cinemaName(cinemaName)
-                    .movieName(request.getMovieName())
+                    .movieName(movieName)
                     .showTime(order.getShowTime())
                     .seatIds(request.getSeatIds().stream().map(Integer::longValue).collect(Collectors.toList()))
                     .seatNames(seatNames) // Feign 获取的座位名称
