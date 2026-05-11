@@ -668,11 +668,20 @@ public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, Schedule> i
         Hall hall = hallMapper.selectById(hallId);
         Integer cinemaId = hall.getCinemaId();
         Cinema cinema = cinemaMapper.selectById(cinemaId);
+        Integer movieId = schedule.getMovieId();
         String cinemaName = cinema.getName();
         String hallName = hall.getName();
+        String movieTitle = null;
+        if (movieId != null) {
+            Movie movie = movieMapper.selectById(movieId);
+            if (movie != null) {
+                movieTitle = movie.getTitle();
+            }
+        }
         ScheduleVO scheduleVO = new ScheduleVO();
         scheduleVO.setCinemaName(cinemaName);
         scheduleVO.setHallName(hallName);
+        scheduleVO.setMovieTitle(movieTitle);
         return scheduleVO;
     }
 
