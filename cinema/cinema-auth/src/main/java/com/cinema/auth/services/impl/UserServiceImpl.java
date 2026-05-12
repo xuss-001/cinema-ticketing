@@ -13,6 +13,7 @@ import com.cinema.common.entity.BaseResponse;
 import com.cinema.common.entity.PageResult;
 import com.cinema.common.entity.ResultCode;
 import com.cinema.common.util.BeanCopyUtil;
+import com.cinema.common.util.PageUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -77,11 +78,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public BaseResponse getUserList(Integer pageNum, Integer pageSize) {
         try {
-            // 1. 参数校验和默认值
-           if (pageNum == null || pageNum < 1) pageNum = 1;
-           if (pageSize == null || pageSize < 1) pageSize = 10;
-            // 限制最大页大小
-            pageSize = Math.min(pageSize, 50);
+            pageNum = PageUtil.normalizePageNum(pageNum);
+            pageSize = PageUtil.normalizePageSize(pageSize);
 
             log.info("查询用户列表：pageNum={}, pageSize={}", pageNum, pageSize);
 
@@ -118,10 +116,8 @@ public class UserServiceImpl implements UserService {
     @Override
    public BaseResponse getFilteredUserList(Integer pageNum, Integer pageSize, String nickname, Integer status, Integer role) {
         try {
-            // 1. 参数校验和默认值
-           if (pageNum == null || pageNum < 1) pageNum = 1;
-           if (pageSize == null || pageSize < 1) pageSize = 10;
-            pageSize = Math.min(pageSize, 50);
+            pageNum = PageUtil.normalizePageNum(pageNum);
+            pageSize = PageUtil.normalizePageSize(pageSize);
 
             log.info("筛选用户列表：pageNum={}, pageSize={}, nickname={}, status={}, role={}", 
                     pageNum, pageSize, nickname, status, role);

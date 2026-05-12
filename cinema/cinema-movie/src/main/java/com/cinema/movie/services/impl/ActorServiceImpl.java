@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.cinema.auth.util.CosUtil;
 import com.cinema.common.entity.BaseResponse;
+import com.cinema.common.util.PageUtil;
 import com.cinema.movie.dto.ActorDTO;
 import com.cinema.movie.entity.Actor;
 import com.cinema.movie.mapper.ActorMapper;
@@ -260,8 +261,8 @@ public class ActorServiceImpl implements ActorService {
     @Override
     public BaseResponse listPage(Integer pageNum, Integer pageSize) {
         try {
-            pageNum = pageNum == null ? 1 : pageNum;
-            pageSize = pageSize == null ? 10 : pageSize;
+            pageNum = PageUtil.normalizePageNum(pageNum);
+            pageSize = PageUtil.normalizePageSize(pageSize);
 
             Page<Actor> page = new Page<>(pageNum, pageSize);
             Page<Actor> result = actorMapper.selectPage(page, null);
@@ -282,9 +283,8 @@ public class ActorServiceImpl implements ActorService {
     @Override
   public BaseResponse listPageFiltered(Integer pageNum, Integer pageSize, String name) {
         try {
-          if (pageNum == null || pageNum < 1) pageNum = 1;
-          if (pageSize == null || pageSize < 1) pageSize = 10;
-            pageSize = Math.min(pageSize, 50);
+          pageNum = PageUtil.normalizePageNum(pageNum);
+          pageSize = PageUtil.normalizePageSize(pageSize);
 
             log.info("筛选演员列表：pageNum={}, pageSize={}, name={}", pageNum, pageSize, name);
 

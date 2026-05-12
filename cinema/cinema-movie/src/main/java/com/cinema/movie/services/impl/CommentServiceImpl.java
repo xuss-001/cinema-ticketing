@@ -8,6 +8,7 @@ import com.cinema.auth.util.UserContextUtil;
 import com.cinema.common.entity.BaseResponse;
 import com.cinema.common.entity.PageResult;
 import com.cinema.common.util.BeanCopyUtil;
+import com.cinema.common.util.PageUtil;
 import com.cinema.movie.dto.CommentReportHandleRequest;
 import com.cinema.movie.dto.CommentReportRequest;
 import com.cinema.movie.entity.Comment;
@@ -184,8 +185,8 @@ public class CommentServiceImpl implements CommentService {
     public BaseResponse<PageResult<CommentVO>> getCommentsByStatus(Integer status, Integer pageNum, Integer pageSize) {
         try {
             log.info("根据状态查询评论：status={}, pageNum={}, pageSize={}", status, pageNum, pageSize);
-            pageNum = normalizePageNum(pageNum);
-            pageSize = normalizePageSize(pageSize);
+            pageNum = PageUtil.normalizePageNum(pageNum);
+            pageSize = PageUtil.normalizePageSize(pageSize);
 
             LambdaQueryWrapper<Comment> queryWrapper = new LambdaQueryWrapper<>();
             if (status != null) {
@@ -208,8 +209,8 @@ public class CommentServiceImpl implements CommentService {
     public BaseResponse<PageResult<CommentVO>> getCommentsByTime(Integer movieId, Integer pageNum, Integer pageSize) {
         try {
             log.info("根据时间查询评论：movieId={}, pageNum={}, pageSize={}", movieId, pageNum, pageSize);
-            pageNum = normalizePageNum(pageNum);
-            pageSize = normalizePageSize(pageSize);
+            pageNum = PageUtil.normalizePageNum(pageNum);
+            pageSize = PageUtil.normalizePageSize(pageSize);
 
             LambdaQueryWrapper<Comment> queryWrapper = new LambdaQueryWrapper<>();
             if (movieId != null && movieId > 0) {
@@ -287,8 +288,8 @@ public class CommentServiceImpl implements CommentService {
     @Override
     public BaseResponse<PageResult<CommentReportVO>> getCommentReports(Integer reportStatus, String reasonType, Integer pageNum, Integer pageSize) {
         try {
-            pageNum = normalizePageNum(pageNum);
-            pageSize = normalizePageSize(pageSize);
+            pageNum = PageUtil.normalizePageNum(pageNum);
+            pageSize = PageUtil.normalizePageSize(pageSize);
 
             LambdaQueryWrapper<CommentReport> queryWrapper = new LambdaQueryWrapper<>();
             if (reportStatus != null) {
@@ -420,15 +421,6 @@ public class CommentServiceImpl implements CommentService {
             updateWrapper.set(CommentReport::getHandledBy, handledBy);
         }
         commentReportMapper.update(null, updateWrapper);
-    }
-
-    private Integer normalizePageNum(Integer pageNum) {
-        return pageNum == null || pageNum < 1 ? 1 : pageNum;
-    }
-
-    private Integer normalizePageSize(Integer pageSize) {
-        int normalized = pageSize == null || pageSize < 1 ? 10 : pageSize;
-        return Math.min(normalized, 50);
     }
 
     private String buildAdminRemark(Integer action, String adminRemark) {

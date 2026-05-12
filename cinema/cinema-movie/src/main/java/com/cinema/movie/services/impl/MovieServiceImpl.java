@@ -10,6 +10,7 @@ import com.cinema.auth.util.CosUtil;
 import com.cinema.common.entity.BaseResponse;
 import com.cinema.common.entity.PageResult;
 import com.cinema.common.entity.ResultCode;
+import com.cinema.common.util.PageUtil;
 import com.cinema.movie.dto.MovieGenreDTO;
 import com.cinema.movie.entity.*;
 import com.cinema.movie.mapper.*;
@@ -357,10 +358,8 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
     @Override
     public BaseResponse getAllMovie(Integer pageNum, Integer pageSize) {
         try {
-            // 1. 参数校验和默认值
-            if (pageNum == null || pageNum < 1) pageNum = 1;
-            if (pageSize == null || pageSize < 1) pageSize = 10;
-            pageSize = Math.min(pageSize, 50);
+            pageNum = PageUtil.normalizePageNum(pageNum);
+            pageSize = PageUtil.normalizePageSize(pageSize);
 
             // 2. 使用 MyBatis-Plus 分页查询
             Page<Movie> page = new Page<>(pageNum, pageSize);
@@ -395,9 +394,8 @@ public class MovieServiceImpl extends ServiceImpl<MovieMapper, Movie> implements
             if (name == null || name.trim().isEmpty()) {
                 return BaseResponse.error(403, "搜索关键词不能为空");
             }
-            if (pageNum == null || pageNum < 1) pageNum = 1;
-            if (pageSize == null || pageSize < 1) pageSize = 10;
-            pageSize = Math.min(pageSize, 50);
+            pageNum = PageUtil.normalizePageNum(pageNum);
+            pageSize = PageUtil.normalizePageSize(pageSize);
 
             // 2. 构建缓存 Key
             String cacheKey = "movie_search_" + name.trim();

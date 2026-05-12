@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cinema.common.entity.BaseResponse;
+import com.cinema.common.util.PageUtil;
 
 import com.cinema.hall.dto.CinemaDTO;
 import com.cinema.hall.entity.Cinema;
@@ -181,8 +182,8 @@ public class CinemaServiceImpl extends ServiceImpl<CinemaMapper, Cinema> impleme
     public BaseResponse listPage(Integer pageNum, Integer pageSize,
                                  String name, String city, Integer status) {
         try {
-            pageNum = pageNum == null ? 1 : pageNum;
-            pageSize = pageSize == null ? 10 : pageSize;
+            pageNum = PageUtil.normalizePageNum(pageNum);
+            pageSize = PageUtil.normalizePageSize(pageSize);
 
             Page<Cinema> page = new Page<>(pageNum, pageSize);
             LambdaQueryWrapper<Cinema> wrapper = new LambdaQueryWrapper<>();

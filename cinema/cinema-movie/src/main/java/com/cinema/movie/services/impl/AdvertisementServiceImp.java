@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.cinema.auth.util.CosUtil;
+import com.cinema.common.util.PageUtil;
 import com.cinema.movie.entity.Advertisement;
 import com.cinema.movie.entity.Movie;
 import com.cinema.movie.mapper.AdvertisementMapper;
@@ -190,13 +191,8 @@ public class AdvertisementServiceImp extends ServiceImpl<AdvertisementMapper, Ad
      */
     @Override
     public IPage<Advertisement> pageAdvertisements(Integer pageNum, Integer pageSize, String title, Integer status) {
-        // 分页参数校验
-        if (pageNum == null || pageNum <= 0) {
-            pageNum = 1;
-        }
-        if (pageSize == null || pageSize <= 0 || pageSize > 100) {
-            pageSize = 10; // 限制最大页大小
-        }
+        pageNum = PageUtil.normalizePageNum(pageNum);
+        pageSize = PageUtil.normalizePageSize(pageSize);
 
         // 构造分页对象
         Page<Advertisement> page = new Page<>(pageNum, pageSize);
