@@ -66,6 +66,18 @@ export function getFilteredUserList(params) {
   })
 }
 
+// 管理员创建用户
+export function createUserByAdmin(data) {
+  const formData = new FormData()
+  formData.append('user', JSON.stringify(data))
+
+  return request({
+    url: '/auth/user/admin/create',
+    method: 'post',
+    data: formData
+  })
+}
+
 export function getCurrentUserInfo() {
   return request({
     url: '/auth/user/current',  // ⭐ 新接口

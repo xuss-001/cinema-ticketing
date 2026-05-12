@@ -28,6 +28,7 @@
       <template #header>
         <div class="card-header">
           <span>👥 用户管理</span>
+          <el-button type="primary" @click="openCreateDialog">+ 新建用户</el-button>
         </div>
       </template>
       
@@ -64,13 +65,46 @@
         </el-table-column>
       </el-table>
     </el-card>
+
+    <el-dialog v-model="createDialogVisible" title="新建用户" width="500px">
+      <el-form ref="createFormRef" :model="createForm" :rules="createRules" label-width="80px">
+        <el-form-item label="手机号" prop="phone">
+          <el-input v-model="createForm.phone" placeholder="请输入手机号" />
+        </el-form-item>
+        <el-form-item label="昵称" prop="nickname">
+          <el-input v-model="createForm.nickname" placeholder="请输入昵称" />
+        </el-form-item>
+        <el-form-item label="密码" prop="password">
+          <el-input v-model="createForm.password" type="password" placeholder="请输入密码" show-password />
+        </el-form-item>
+        <el-form-item label="确认密码" prop="confirmPassword">
+          <el-input v-model="createForm.confirmPassword" type="password" placeholder="请确认密码" show-password />
+        </el-form-item>
+        <el-form-item label="角色" prop="role">
+          <el-select v-model="createForm.role" style="width:100%">
+            <el-option label="普通用户" :value="1" />
+            <el-option label="管理员" :value="0" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-select v-model="createForm.status" style="width:100%">
+            <el-option label="正常" :value="1" />
+            <el-option label="禁用" :value="0" />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="createDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="createLoading" @click="handleCreateUser">确定</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getFilteredUserList, changeUserState } from '@/api/auth'
+import { getFilteredUserList, changeUserState, createUserByAdmin } from '@/api/auth'
 
 const userList = ref([])
 const loading = ref(false)
@@ -80,6 +114,62 @@ const searchForm = reactive({
   status: '',
   role: ''
 })
+
+const createDialogVisible = ref(false)
+const createFormRef = ref(null)
+const createLoading = ref(false)
+const createForm = reactive({
+  phone: '',
+  nickname: '',
+  password: '',
+  confirmPassword: '',
+  role: 1,
+  status: 1
+})
+
+const validateConfirmPassword = (rule, value, callback) => {
+  if (value !== createForm.password) {
+    callback(new Error('两次输入的密码不一致'))
+  } else {
+    callback()
+  }
+}
+
+const createRules = {
+  phone: [
+    { required: true, message: '请输入手机号', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$/, message: '手机号格式不正确', trigger: 'blur' }
+  ],
+  nickname: [
+    { required: true, message: '请输入昵称', trigger: 'blur' },
+    { min: 2, max: 20, message: '昵称长度在 2-20 个字符', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 6, message: '密码至少 6 个字符', trigger: 'blur' }
+  ],
+  confirmPassword: [
+    { required: true, message: '请确认密码', trigger: 'blur' },
+    { validator: validateConfirmPassword, trigger: 'blur' }
+  ],
+  role: [
+    { required: true, message: '请选择角色', trigger: 'change' }
+  ],
+  status: [
+    { required: true, message: '请选择状态', trigger: 'change' }
+  ]
+}
+
+const openCreateDialog = () => {
+  createForm.phone = ''
+  createForm.nickname = ''
+  createForm.password = ''
+  createForm.confirmPassword = ''
+  createForm.role = 1
+  createForm.status = 1
+  createFormRef.value?.resetFields()
+  createDialogVisible.value = true
+}
 
 const fetchUserList = async (params = {}) => {
   loading.value = true
@@ -124,6 +214,32 @@ const toggleStatus = (row) => {
       ElMessage.error(`${action}失败`)
     }
   }).catch(() => {})
+}
+
+const handleCreateUser = async () => {
+  await createFormRef.value?.validate(async (valid) => {
+    if (valid) {
+      createLoading.value = true
+      try {
+        await createUserByAdmin({
+          username: createForm.phone,
+          phone: createForm.phone,
+          nickname: createForm.nickname,
+          password: createForm.password,
+          role: createForm.role,
+          status: createForm.status
+        })
+        ElMessage.success('创建成功')
+        createDialogVisible.value = false
+        fetchUserList()
+      } catch (err) {
+        console.error(err)
+        ElMessage.error('创建失败')
+      } finally {
+        createLoading.value = false
+      }
+    }
+  })
 }
 
 onMounted(() => {

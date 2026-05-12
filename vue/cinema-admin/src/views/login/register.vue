@@ -86,8 +86,7 @@ const registerForm = reactive({
   phone: '',
   nickname: '',
   password: '',
-  confirmPassword: '',
-  role: 0
+  confirmPassword: ''
 })
 
 const validateConfirmPassword = (rule, value, callback) => {
@@ -127,8 +126,7 @@ const handleRegister = async () => {
           username: registerForm.phone,
           phone: registerForm.phone,
           nickname: registerForm.nickname,
-          password: registerForm.password,
-          role: registerForm.role
+          password: registerForm.password
         })
         ElMessage.success('注册成功，请登录')
         router.push('/login')

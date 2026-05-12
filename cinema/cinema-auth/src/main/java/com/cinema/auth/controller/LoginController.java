@@ -118,8 +118,7 @@ public class LoginController {
             }
             user.setAvatar(avatarUrl);
 
-            // 设置默认角色和状态
-            if (user.getRole() == null) user.setRole(1);
+            user.setRole(1);
             if (user.getStatus() == null) user.setStatus(1);
 
             return userService.regist(user);

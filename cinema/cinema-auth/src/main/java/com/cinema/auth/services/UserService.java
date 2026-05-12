@@ -6,6 +6,8 @@ import com.cinema.common.entity.BaseResponse;
 public interface UserService {
     BaseResponse regist(User var1);
 
+    BaseResponse createUserByAdmin(User var1);
+
     BaseResponse getUserInfo(String var1);
 
     BaseResponse getUserList(Integer pageNum, Integer pageSize);

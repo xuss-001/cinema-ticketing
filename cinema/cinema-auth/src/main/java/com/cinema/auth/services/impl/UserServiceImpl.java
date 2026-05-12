@@ -45,9 +45,7 @@ public class UserServiceImpl implements UserService {
                     String encryptedPassword = this.passwordEncoder.encode(user.getPassword());
                     user.setPassword(encryptedPassword);
                     user.setStatus(1);
-                    if (user.getRole() == null) {
-                        user.setRole(1);
-                    }
+                    user.setRole(1);
                     if (user.getUsername() == null) {
                         user.setUsername(user.getPhone());
                     }
@@ -56,6 +54,43 @@ public class UserServiceImpl implements UserService {
                     if (insertResult > 0 && user.getId() != null) {
                         sandboxAccountService.createAccount(user.getId());
                         return BaseResponse.success(ResultCode.USER_REGISTER_SUCCESS.getMsg(), null);
+                    } else {
+                        return BaseResponse.error(ResultCode.USER_REGISTER_FAILED);
+                    }
+                }
+            } else {
+                return BaseResponse.error(ResultCode.PARAM_ERROR);
+            }
+        } else {
+            return BaseResponse.error(ResultCode.PARAM_ERROR);
+        }
+    }
+
+    @Override
+    public BaseResponse createUserByAdmin(User user) {
+        if (user.getPhone() != null && !user.getPhone().trim().isEmpty()) {
+            if (user.getPassword() != null && !user.getPassword().trim().isEmpty()) {
+                LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper();
+                queryWrapper.eq(User::getPhone, user.getPhone());
+                User existUser = this.userMapper.selectOne(queryWrapper);
+                if (existUser != null) {
+                    return BaseResponse.error(ResultCode.USER_REGISTER_FAILED.getCode(), "手机号已注册");
+                } else {
+                    String encryptedPassword = this.passwordEncoder.encode(user.getPassword());
+                    user.setPassword(encryptedPassword);
+                    if (user.getStatus() == null) {
+                        user.setStatus(1);
+                    }
+                    if (user.getRole() == null) {
+                        user.setRole(1);
+                    }
+                    if (user.getUsername() == null) {
+                        user.setUsername(user.getPhone());
+                    }
+                    int insertResult = this.userMapper.insert(user);
+                    if (insertResult > 0 && user.getId() != null) {
+                        sandboxAccountService.createAccount(user.getId());
+                        return BaseResponse.success("用户创建成功", null);
                     } else {
                         return BaseResponse.error(ResultCode.USER_REGISTER_FAILED);
                     }
