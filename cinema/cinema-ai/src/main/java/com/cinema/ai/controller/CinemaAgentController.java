@@ -3,6 +3,7 @@ package com.cinema.ai.controller;
 
 import cn.hutool.json.JSONUtil;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 
 import com.cinema.ai.dto.AgentChatRequest;
 import com.cinema.ai.memory.ConversationMemory;
@@ -10,6 +11,7 @@ import com.cinema.auth.util.UserContextUtil;
 import com.cinema.common.entity.BaseResponse;
 import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
 import jakarta.annotation.Resource;
+import jakarta.validation.Validated;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +22,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/ai/agent")
 @Slf4j
+@Validated
 public class CinemaAgentController {
 
     @Resource
@@ -129,7 +132,7 @@ public class CinemaAgentController {
      * 清空对话历史
      */
     @PostMapping("/clear/{sessionId}")
-    public BaseResponse clearHistory(@PathVariable("sessionId") String sessionId) {
+    public BaseResponse clearHistory(@PathVariable("sessionId") @NotBlank(message = "sessionId 不能为空") String sessionId) {
         conversationMemory.clear(sessionId);
         return BaseResponse.success("对话已清空");
     }
