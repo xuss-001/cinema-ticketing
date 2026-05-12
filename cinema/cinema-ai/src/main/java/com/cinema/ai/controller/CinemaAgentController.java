@@ -2,6 +2,7 @@
 package com.cinema.ai.controller;
 
 import cn.hutool.json.JSONUtil;
+import jakarta.validation.Valid;
 
 import com.cinema.ai.dto.AgentChatRequest;
 import com.cinema.ai.memory.ConversationMemory;
@@ -34,7 +35,7 @@ public class CinemaAgentController {
      *  智能客服对话接口
      */
     @PostMapping("/chat")
-    public BaseResponse chat(@RequestBody AgentChatRequest request) {
+    public BaseResponse chat(@RequestBody @Valid AgentChatRequest request) {
         String sessionId = request.getSessionId();
         String userMessage = request.getMessage();
         
