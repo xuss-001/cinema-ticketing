@@ -192,6 +192,7 @@ import {
   getHallsByCinema, 
   addHall, 
   updateHall, 
+  checkHallCanDelete,
   deleteHall,
   initHallSeats 
 } from '@/api/hall'
@@ -336,26 +337,46 @@ const handleEdit = (row) => {
 }
 
 // 删除影厅
-const handleDelete = (row) => {
-  ElMessageBox.confirm(
-    `确定要删除影厅「${row.name}」吗？\n删除后该影厅的排片数据将不可用！`,
-    '警告',
-    {
-      confirmButtonText: '确定删除',
-      cancelButtonText: '取消',
-      type: 'warning',
-      confirmButtonClass: 'el-button--danger'
+const handleDelete = async (row) => {
+  try {
+    const checkRes = await checkHallCanDelete(row.id)
+    const { canDelete, totalSoldSeats } = checkRes.data || {}
+    
+    if (!canDelete && totalSoldSeats > 0) {
+      ElMessageBox.alert(
+        `影厅「${row.name}」存在 ${totalSoldSeats} 张已售出的票，无法删除！\n请先处理相关订单后再尝试删除。`,
+        '无法删除',
+        {
+          confirmButtonText: '我知道了',
+          type: 'warning'
+        }
+      )
+      return
     }
-  ).then(async () => {
-    try {
-      await deleteHall(row.id)
-      ElMessage.success('删除成功')
-      fetchHallList(selectedCinemaId.value)
-    } catch (error) {
-      console.error('删除失败:', error)
-      ElMessage.error(error.message || '删除失败')
-    }
-  }).catch(() => {})
+
+    ElMessageBox.confirm(
+      `确定要删除影厅「${row.name}」吗？\n删除后该影厅的排片数据将不可用！`,
+      '警告',
+      {
+        confirmButtonText: '确定删除',
+        cancelButtonText: '取消',
+        type: 'warning',
+        confirmButtonClass: 'el-button--danger'
+      }
+    ).then(async () => {
+      try {
+        await deleteHall(row.id)
+        ElMessage.success('删除成功')
+        fetchHallList(selectedCinemaId.value)
+      } catch (error) {
+        console.error('删除失败:', error)
+        ElMessage.error(error.message || '删除失败')
+      }
+    }).catch(() => {})
+  } catch (error) {
+    console.error('检查影厅状态失败:', error)
+    ElMessage.error('检查影厅状态失败')
+  }
 }
 
 // 初始化座位

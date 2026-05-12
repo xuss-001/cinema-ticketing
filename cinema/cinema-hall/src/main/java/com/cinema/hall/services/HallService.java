@@ -19,6 +19,10 @@ public interface HallService extends IService<Hall> {
 
     void updateHall(Hall hall);
 
-    void  deleteHall(Integer hallId);
+    void deleteHall(Integer hallId);
+
+    boolean checkCanDelete(Integer hallId);
+
+    Integer getTotalSoldSeats(Integer hallId);
 
 }

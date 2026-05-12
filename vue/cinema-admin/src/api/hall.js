@@ -38,6 +38,17 @@ export function updateHall(data) {
 }
 
 /**
+ * 检查影厅是否可以删除
+ * @param {number|string} hallId - 影厅ID
+ */
+export function checkHallCanDelete(hallId) {
+  return request({
+    url: `/hall/admin/check-delete/${hallId}`,
+    method: 'get'
+  })
+}
+
+/**
  * 删除影厅
  * @param {number|string} hallId - 影厅ID
  */

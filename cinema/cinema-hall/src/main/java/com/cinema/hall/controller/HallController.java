@@ -57,12 +57,31 @@ public class HallController {
         }
     }
 
+    @GetMapping("/admin/check-delete/{hallId}")
+    @PreAuthorize("hasAuthority('admin')")
+    public BaseResponse checkDelete(@PathVariable("hallId") Integer hallId){
+        try{
+            Integer totalSoldSeats = hallService.getTotalSoldSeats(hallId);
+            boolean canDelete = totalSoldSeats == 0;
+            java.util.HashMap<String, Object> result = new java.util.HashMap<>();
+            result.put("canDelete", canDelete);
+            result.put("totalSoldSeats", totalSoldSeats);
+            return BaseResponse.success(result);
+        }catch (Exception e){
+            log.error("检查影厅删除状态失败",e);
+            return BaseResponse.error(ResultCode.SERVER_ERROR);
+        }
+    }
+
     @PostMapping("/admin/delete/{hallId}")
     @PreAuthorize("hasAuthority('admin')")
     public BaseResponse deleteHall(@PathVariable("hallId") Integer hallId){
         try{
             hallService.deleteHall(hallId);
             return BaseResponse.success();
+        }catch (RuntimeException e){
+            log.error("删除影厅失败: {}", e.getMessage());
+            return BaseResponse.error(400, e.getMessage());
         }catch (Exception e){
             log.error("删除影厅失败",e);
             return BaseResponse.error(ResultCode.SERVER_ERROR);
