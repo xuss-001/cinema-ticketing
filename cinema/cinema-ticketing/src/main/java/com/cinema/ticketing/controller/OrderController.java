@@ -98,8 +98,13 @@ public class OrderController {
 
     @GetMapping("/adminQueryAllOrder")
     @PreAuthorize("hasAuthority('admin')")
-    public BaseResponse adminQueryAllOrder() {
-      return orderService.adminQueryAllOrder();
+    public BaseResponse adminQueryAllOrder(
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "movieName", required = false) String movieName,
+            @RequestParam(value = "hallName", required = false) String hallName,
+            @RequestParam(value = "showDate", required = false) String showDate
+    ) {
+      return orderService.adminQueryAllOrder(status, movieName, hallName, showDate);
     }
 
     @PostMapping("/refund")

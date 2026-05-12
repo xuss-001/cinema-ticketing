@@ -29,7 +29,7 @@ public interface OrderService {
 
     BaseResponse getOrderDetail(Integer orderId, Integer userId);
 
-    BaseResponse adminQueryAllOrder();
+    BaseResponse adminQueryAllOrder(String status, String movieName, String hallName, String showDate);
 
     BaseResponse refundOrder(Integer orderId, Integer userId);
 

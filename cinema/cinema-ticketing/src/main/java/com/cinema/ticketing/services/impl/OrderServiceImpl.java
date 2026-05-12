@@ -528,8 +528,46 @@ public class OrderServiceImpl implements OrderService {
 
     //管理员查询所有订单
     @Override
-    public BaseResponse adminQueryAllOrder() {
-        return BaseResponse.success(orderMapper.selectList(null));
+    public BaseResponse adminQueryAllOrder(String status, String movieName, String hallName, String showDate) {
+        LambdaQueryWrapper<Order> queryWrapper = new LambdaQueryWrapper<>();
+
+        if (StringUtils.hasText(status)) {
+            Set<String> validStatuses = Set.of(
+                    ORDER_STATUS_PENDING,
+                    ORDER_STATUS_PAID,
+                    ORDER_STATUS_USED,
+                    ORDER_STATUS_CANCELED,
+                    ORDER_STATUS_REFUND,
+                    ORDER_STATUS_EXPIRED
+            );
+            if (!validStatuses.contains(status)) {
+                return BaseResponse.error(400, "无效的订单状态值：" + status);
+            }
+            queryWrapper.eq(Order::getStatus, status);
+        }
+
+        if (StringUtils.hasText(movieName)) {
+            queryWrapper.like(Order::getMovieName, movieName);
+        }
+
+        if (StringUtils.hasText(hallName)) {
+            queryWrapper.like(Order::getHallName, hallName);
+        }
+
+        if (StringUtils.hasText(showDate)) {
+            try {
+                LocalDateTime startTime = LocalDateTime.parse(showDate + " 00:00:00", SHOW_TIME_FORMATTER);
+                LocalDateTime endTime = LocalDateTime.parse(showDate + " 23:59:59", SHOW_TIME_FORMATTER);
+                queryWrapper.between(Order::getShowTime, startTime, endTime);
+            } catch (DateTimeParseException e) {
+                log.error("日期格式解析失败，showDate={}", showDate, e);
+                return BaseResponse.error(400, "日期格式错误，请使用 yyyy-MM-dd 格式");
+            }
+        }
+
+        queryWrapper.orderByDesc(Order::getCreateTime);
+
+        return BaseResponse.success(orderMapper.selectList(queryWrapper));
     }
 
 

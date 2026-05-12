@@ -21,7 +21,7 @@
         </el-form-item>
         <el-form-item label="放映日期">
           <el-date-picker
-            v-model="searchForm.date"
+            v-model="searchForm.showDate"
             type="date"
             placeholder="全部"
             clearable
@@ -121,37 +121,21 @@ const searchForm = reactive({
   status: '',
   movieName: '',
   hallName: '',
-  date: null
+  showDate: null
 })
 
 const fetchOrderList = async () => {
   loading.value = true
   try {
-    const res = await queryAllOrder()
-    let records = [...(res.data || [])].sort((a, b) => new Date(b.createTime) - new Date(a.createTime))
-
-    // 客户端过滤
-    if (searchForm.status) {
-      records = records.filter(item => item.status === searchForm.status)
-    }
-    if (searchForm.movieName) {
-      records = records.filter(item =>
-        item.movieName && item.movieName.includes(searchForm.movieName)
-      )
-    }
-    if (searchForm.hallName) {
-      records = records.filter(item =>
-        item.hallName && item.hallName.includes(searchForm.hallName)
-      )
-    }
-    if (searchForm.date) {
-      const dateStr = formatDateOnly(searchForm.date)
-      records = records.filter(item =>
-        item.showTime && formatDateOnly(new Date(item.showTime)) === dateStr
-      )
+    const params = {
+      status: searchForm.status || undefined,
+      movieName: searchForm.movieName || undefined,
+      hallName: searchForm.hallName || undefined,
+      showDate: searchForm.showDate ? formatDateOnly(searchForm.showDate) : undefined
     }
 
-    orderList.value = records
+    const res = await queryAllOrder(params)
+    orderList.value = res.data || []
   } catch (error) {
     console.error('获取订单列表失败:', error)
     orderList.value = []
@@ -168,7 +152,7 @@ const handleReset = () => {
   searchForm.status = ''
   searchForm.movieName = ''
   searchForm.hallName = ''
-  searchForm.date = null
+  searchForm.showDate = null
   fetchOrderList()
 }
 

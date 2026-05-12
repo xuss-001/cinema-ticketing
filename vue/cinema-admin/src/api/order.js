@@ -28,10 +28,11 @@ export function cancelOrder(orderId) {
 }
 
 // 查询用户所有订单
-export function queryAllOrder() {
+export function queryAllOrder(params) {
   return request({
     url: '/order/adminQueryAllOrder',
-    method: 'get'
+    method: 'get',
+    params
   })
 }
 
